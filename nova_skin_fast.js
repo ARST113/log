@@ -1460,6 +1460,16 @@
     // even when its initial bytes were valid. Do not advertise it as live.
     if (liveOnly() && String(key).toLowerCase() === 'kinobase') return 'empty';
     if (!movie) return '';
+    // Lampac lifeevents is authoritative. A previous local Nova probe must
+    // never hide a source that the server verified for this title.
+    var lifeSources = groups.sort || [];
+    for (var i = 0; i < lifeSources.length; i++) {
+      var item = lifeSources[i];
+      if (item && String(item.source || item.title) === String(key) &&
+          typeof item.ghost === 'boolean') {
+        return item.ghost ? 'empty' : 'ok';
+      }
+    }
     var list = probeCache(movie.id).list || {};
     return list[key] ? list[key].s : '';
   }
